@@ -1,0 +1,6 @@
+@Business_Semester_Project_HostAddress = http://localhost:5277
+
+GET {{Business_Semester_Project_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

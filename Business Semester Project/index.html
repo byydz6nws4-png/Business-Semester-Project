@@ -1,0 +1,382 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Marvin’s Store Map</title>
+
+    <style>
+        :root {
+            --blue: #004792;
+            --red: #BD2406;
+            --white: #E6DEDC;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #222;
+            background: var(--white);
+        }
+
+        header {
+            padding: 1.2rem;
+            text-align: center;
+            color: white;
+            background: var(--blue);
+            border-bottom: 6px solid var(--red);
+        }
+
+            header h1 {
+                margin: 0;
+            }
+
+        main {
+            width: min(100% - 2rem, 1200px);
+            margin: 1.5rem auto;
+        }
+
+        .instructions {
+            text-align: center;
+        }
+
+       
+        #map-screen {
+            position: relative;
+            min-height: 750px;
+            overflow: hidden;
+            border: 5px solid var(--blue);
+            border-radius: 14px;
+            background: #dfe8d2 url("images/Lowes Store Map.png") center / contain no-repeat;
+        }
+
+        .map-label {
+            position: absolute;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.5rem 0.8rem;
+            background: var(--white);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .map-button {
+            position: absolute;
+            min-width: 110px;
+            min-height: 48px;
+            padding: 0.6rem;
+            border: 2px solid white;
+            border-radius: 10px;
+            color: white;
+            background: var(--blue);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px #0005;
+        }
+
+            .map-button:hover,
+            .map-button:focus-visible {
+                color: #222;
+                background: var(--red);
+            }
+
+        
+        .bbq {
+            top: 56%;
+            left: 39%;
+        }
+
+        .appliances {
+            top: 28%;
+            left: 55%;
+        }
+
+        .furniture {
+            top: 27%;
+            left: 34%;
+        }
+
+        .lighting {
+            top: 55%;
+            left: 30%;
+        }
+
+        .lumber {
+            top: 27%;
+            left: 2%;
+        }
+
+        .paint {
+            top: 63%;
+            left: 36%;
+        }
+
+        .screws {
+            top: 54%;
+            left: 49%;
+        }
+
+        .seasonal {
+            top: 70%;
+            left: 60%;
+        }
+
+        .tools {
+            top: 77%;
+            left: 20%;
+        }
+
+        
+        #area-screen {
+            display: none;
+        }
+
+        .area-photo {
+            position: relative;
+            min-height: 600px;
+            overflow: hidden;
+            border: 5px solid var(--blue);
+            border-radius: 14px;
+            background-color: #ddd;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 2;
+            min-height: 48px;
+            padding: 0.7rem 1rem;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            background: var(--blue);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .marvin-button {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-25%);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+            .marvin-button img {
+                display: block;
+                width: min(220px, 40vw);
+                max-height: 300px;
+                object-fit: contain;
+                filter: drop-shadow(0 3px 4px #0006);
+            }
+
+            .marvin-button:focus-visible {
+                outline: 4px solid var(--gold);
+                outline-offset: 5px;
+            }
+
+        .message {
+            display: none;
+            position: absolute;
+            bottom: 1.5rem;
+            left: calc(50% + 100px);
+            width: min(300px, 42vw);
+            padding: 1rem;
+            border: 3px solid var(--blue);
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 3px 10px #0004;
+        }
+
+            .message::after {
+                content: "";
+                position: absolute;
+                left: -14px;
+                bottom: 22px;
+                width: 22px;
+                height: 22px;
+                border-left: 3px solid var(--blue);
+                border-bottom: 3px solid var(--blue);
+                background: white;
+                transform: rotate(45deg);
+            }
+
+            .message.show {
+                display: block;
+            }
+
+        @media (max-width: 600px) {
+            #map-screen,
+            .area-photo {
+                min-height: 520px;
+            }
+
+            .map-button {
+                min-width: 95px;
+                font-size: 0.9rem;
+            }
+
+            .message {
+                left: auto;
+                right: 0.6rem;
+                bottom: 8rem;
+                width: min(250px, 65vw);
+            }
+
+                .message::after {
+                    display: none;
+                }
+
+            .marvin-button {
+                left: 28%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Marvin's Adventures!</h1>
+        <p>Choose a section of the store to explore with Marvin.</p>
+    </header>
+
+    <main>
+        <p class="instructions" id="instructions">
+            Click a section button on the map to talk to Marvin.
+        </p>
+
+        <section id="map-screen" aria-label="Store map">
+            <div class="map-label">Choose a store section</div>
+
+            <button class="map-button bbq" data-area="bbq">BBQ</button>
+            <button class="map-button appliances" data-area="appliances">Appliances</button>
+            <button class="map-button furniture" data-area="furniture">Furniture</button>
+            <button class="map-button lighting" data-area="lighting">Lighting</button>
+            <button class="map-button lumber" data-area="lumber">Lumber</button>
+            <button class="map-button paint" data-area="paint">Paint</button>
+            <button class="map-button screws" data-area="screws">Screws &amp; Nails</button>
+            <button class="map-button seasonal" data-area="seasonal">Seasonal</button>
+            <button class="map-button tools" data-area="tools">Tools</button>
+        </section>
+
+        <section id="area-screen" aria-live="polite">
+            <div class="area-photo" id="area-photo">
+                <button class="back-button" id="back-button">← Back to map</button>
+
+                <button class="marvin-button" id="marvin-button" aria-label="Pet Marvin to learn more">
+                    <img src="images/marvin.png" alt="Marvin the cat">
+                </button>
+
+                <div class="message" id="message" role="status"></div>
+            </div>
+        </section>
+    </main>
+
+        <script>
+                        const areas = {
+                          bbq: {
+                            title: "Backyard Essentials",
+                            image: "images/bbq section.jpg",
+                            message: "Hello there! I'm stopping by in the BBQ section, here we sell grills by Weber, Blackstone, Charbroil, and Traeger. You can also get accessories, gas, and charchoal here!"
+                          },
+                          appliances: {
+                            title: "Appliances",
+                            image: "images/appliances.jpg",
+                              message: "Sometimes I like to score a nap on one of our LG washer/dryer sets. Make sure to check out our fridges and oven from brands like Samsung, General Appliances, KitchenAid, and Bosch!"
+                          },
+                          furniture: {
+                            title: "Furniture",
+                            image: "images/furniture section.jpg",
+                            message: "My purrfect place! These are the most high quality indoor and outdoor furniture options, I can say that myself from spending many hours on them."
+                          },
+                          lighting: {
+                            title: "Lighting",
+                            image: "images/lighting section.jpg",
+                              message: "I'm more of a closing person, but don't let that stop you from checking out our lighting section! We have a wide variety of lighting options for your home, including ceiling fans, chandeliers, and more!"
+                          },
+                          lumber: {
+                            title: "Lumber",
+                            image: "images/lumber section.jpg",
+                            message: "This place smells really earthy. Here you can find plywood, OBC, particle board, PVC trim boards, pressure treated lumber, and much more!"
+                          },
+                          paint: {
+                            title: "Paint",
+                            image: "images/paint section.jpg",
+                            message: "What your favorite color? You'll definitley find it here, we sell only the highest quality from Sherwin-Williams and Valspar. "
+                          },
+                          screws: {
+                            title: "Screws and Nails",
+                            image: "images/screw and nail section.jpg",
+                              message: "Wow there are quite a lot of options here. If you need help finding the right screws or nails for your project, just ask one of our associates!"
+                          },
+                          seasonal: {
+                            title: "Seasonal",
+                            image: "images/seasonal isle.jpg",
+                            message: "This is my second favorite place below furniture. Theres always new stuff to match the season, always check our stores often for new trends!"
+                          },
+                          tools: {
+                            title: "Tools",
+                            image: "images/tool section.jpg",
+                            message: "From automotive to woodworking, you can find all the tools you need from brands like DeWalt, Craftsman, Kobalt, and Flex."
+                          }
+                        };
+
+                        const mapScreen = document.getElementById("map-screen");
+                        const areaScreen = document.getElementById("area-screen");
+                        const areaPhoto = document.getElementById("area-photo");
+                        const message = document.getElementById("message");
+                        const instructions = document.getElementById("instructions");
+                        const marvinButton = document.getElementById("marvin-button");
+                        const backButton = document.getElementById("back-button");
+
+                        if (!mapScreen || !areaScreen || !areaPhoto || !message || !instructions || !marvinButton || !backButton) {
+                          throw new Error("A required page element is missing.");
+                        }
+
+                        const areasByKey = new Map(Object.entries(areas));
+
+                        mapScreen.querySelectorAll("button").forEach((button) => {
+                          button.addEventListener("click", () => {
+                            const areaKey = button.dataset.area;
+                            const area = typeof areaKey === "string" ? areasByKey.get(areaKey) : undefined;
+                            if (!area) {
+                              console.error(`Unknown store area: ${areaKey}`);
+                              return;
+                            }
+
+                            areaPhoto.style.backgroundImage = `url("${area.image}")`;
+                            message.textContent = `${area.title}: ${area.message}`;
+                            message.classList.remove("show");
+
+                            mapScreen.style.display = "none";
+                            areaScreen.style.display = "block";
+                            instructions.textContent = `You’re shopping in: ${area.title}. Pet Marvin to learn more.`;
+                          });
+                        });
+
+                        marvinButton.addEventListener("click", () => {
+                          message.classList.toggle("show");
+                        });
+
+                        backButton.addEventListener("click", () => {
+                          areaScreen.style.display = "none";
+                          mapScreen.style.display = "block";
+                          instructions.textContent = "Click a section button on the map to find Marvin.";
+                        });
+        </script>
+    </body>
+</html>
